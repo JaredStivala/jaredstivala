@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.JaredStivala/droprouter-prices",
+  "title": "DropRouter Prices",
+  "description": "Compare DropRouter text model costs in USD for a given number of input and output tokens.",
+  "version": "1.0.0",
+  "websiteUrl": "https://droprouter.com/docs/templates#mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://droprouter.com/mcp"
+    }
+  ]
+}
