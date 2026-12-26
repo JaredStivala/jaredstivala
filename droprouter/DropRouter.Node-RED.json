@@ -1,0 +1,105 @@
+[
+  {
+    "id": "60190340c03f11cb",
+    "type": "tab",
+    "label": "LLM budget comparison",
+    "disabled": false,
+    "info": "Enter your monthly input tokens, output tokens and USD budget in the Inject node. Click Inject to download public DropRouter prices and inspect the ten least expensive qualifying live text models in Debug. Only the public catalog URL goes over the network. No prompts, API key, metered inference or extra nodes required. The estimate assumes uncached text at the current base rates and excludes fallback pricing, long-context adjustments and tools. It does not assess model quality or compatibility. Built by the DropRouter team with AI assistance."
+  },
+  {
+    "id": "177ff13ad031d508",
+    "type": "comment",
+    "z": "60190340c03f11cb",
+    "name": "Edit the token counts and budget in the Inject node, then run once.",
+    "info": "Enter your monthly input tokens, output tokens and USD budget in the Inject node. Click Inject to download public DropRouter prices and inspect the ten least expensive qualifying live text models in Debug. Only the public catalog URL goes over the network. No prompts, API key, metered inference or extra nodes required. The estimate assumes uncached text at the current base rates and excludes fallback pricing, long-context adjustments and tools. It does not assess model quality or compatibility. Built by the DropRouter team with AI assistance.",
+    "x": 318,
+    "y": 62,
+    "wires": []
+  },
+  {
+    "id": "e42aee4879bc2df1",
+    "type": "inject",
+    "z": "60190340c03f11cb",
+    "name": "Monthly workload",
+    "props": [
+      {
+        "p": "workload",
+        "v": "{\"inputTokens\":1000000,\"outputTokens\":200000,\"budgetUSD\":1}",
+        "vt": "json"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "x": 146,
+    "y": 146,
+    "wires": [
+      [
+        "e7e324c9982c27cf"
+      ]
+    ]
+  },
+  {
+    "id": "e7e324c9982c27cf",
+    "type": "http request",
+    "z": "60190340c03f11cb",
+    "name": "Public rates",
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "https://droprouter.com/v1/models",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 368,
+    "y": 146,
+    "wires": [
+      [
+        "97587b7b917a9124"
+      ]
+    ]
+  },
+  {
+    "id": "97587b7b917a9124",
+    "type": "function",
+    "z": "60190340c03f11cb",
+    "name": "Rank within budget",
+    "func": "if (Number(msg.statusCode) !== 200 || !Array.isArray(msg.payload?.data)) {\n    node.error(\"No usable rate data. Check the public catalog and try again.\", msg);\n    return null;\n}\nconst { inputTokens, outputTokens, budgetUSD } = msg.workload || {};\nif (![inputTokens, outputTokens].every(n => Number.isSafeInteger(n) && n >= 0)\n    || inputTokens + outputTokens === 0 || !Number.isFinite(budgetUSD) || budgetUSD < 0) {\n    node.error(\"Set whole nonnegative token volumes and a nonnegative budget.\", msg);\n    return null;\n}\nconst costs = [];\nfor (const m of msg.payload.data) {\n    if (m?.kind !== 'text' || m.status !== 'live' || !m.capabilities?.plain_text) continue;\n    const input = m.pricing?.input_per_million;\n    const output = m.pricing?.output_per_million;\n    if (![input, output].every(rate => Number.isFinite(rate) && rate > 0)) continue;\n    const usd = (inputTokens * input + outputTokens * output) / 1e6;\n    if (usd <= budgetUSD) costs.push({ model: m.id, usd });\n}\ncosts.sort((a, b) => a.usd - b.usd || a.model.localeCompare(b.model));\nmsg.payload = {\n    inputTokens, outputTokens, budgetUSD,\n    matches: costs.length,\n    shortlist: costs.slice(0, 10),\n    compare: \"https://droprouter.com/llm-cost-calculator#tokens-in=\" + inputTokens + \"&tokens-out=\" + outputTokens\n};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 586,
+    "y": 146,
+    "wires": [
+      [
+        "15bbed95c734c9c3"
+      ]
+    ]
+  },
+  {
+    "id": "15bbed95c734c9c3",
+    "type": "debug",
+    "z": "60190340c03f11cb",
+    "name": "Top 10 estimates",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 820,
+    "y": 146,
+    "wires": []
+  }
+]

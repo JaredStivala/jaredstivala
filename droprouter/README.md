@@ -23,9 +23,10 @@ To reproduce a comparison later, save the JSON response from the price feed. Pas
 ## Use a workflow or API client
 
 - **[n8n](DropRouter.n8n.json)** · Import the workflow JSON from a file. Adjust the two token totals in Compare token costs and execute manually.
+- **[Node-RED](DropRouter.Node-RED.json)** · Import as a new flow, deploy and open Debug. Edit the monthly token counts and budget in the Inject node and click Inject. The ten cheapest matching rates appear in Debug. The calculation was checked offline against the n8n workflow. A full Node-RED runtime test is pending.
 - **[Postman](DropRouter.postman_collection.json)** · Import the collection. Use the first GET request to browse prices. For paid chat, store DROPROUTER_API_KEY in a private environment. Never put it in a shared collection.
 - **[Dify](dify_cost.py)** · Add an HTTP Request node for the public catalog, then a Python Code node. Map the response string to body, pass model_id and integer input_tokens and output_tokens, and declare estimated_usd as a Number.
-- **[MCP](https://droprouter.com/docs/templates?utm_source=github-tools#mcp)** · Connect a remote Streamable HTTP client to `https://droprouter.com/mcp` without a key. Ask compare_model_costs to price a workload using input_tokens and output_tokens.
+- **[MCP](https://droprouter.com/docs/templates?utm_source=github-tools#mcp)** · Connect a remote Streamable HTTP client to `https://droprouter.com/mcp` without a key. Ask compare_model_costs to price a workload using input_tokens and output_tokens. Run [check-mcp.mjs](check-mcp.mjs) with Node.js 22 or newer to test the public connection, list tools and check the math on a sample workload.
 
 ## Read the estimate
 
