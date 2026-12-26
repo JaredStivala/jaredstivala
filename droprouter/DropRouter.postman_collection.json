@@ -1,0 +1,90 @@
+{
+  "item": [
+    {
+      "id": "4b19456b-9965-4ede-9f58-6def7cdba7bd",
+      "name": "List available models, capabilities and current USD rates",
+      "request": {
+        "name": "List available models, capabilities and current USD rates",
+        "description": {},
+        "url": "{{baseUrl}}/models",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET",
+        "body": {},
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      }
+    },
+    {
+      "id": "8997f6d2-47c7-42eb-93b7-750c0d38c3ff",
+      "name": "Generate a text reply using account credit",
+      "request": {
+        "name": "Generate a text reply using account credit",
+        "description": {
+          "content": "Choose a live text model from listModels. Requests go to third-party suppliers. Never include secrets in messages.",
+          "type": "text/plain"
+        },
+        "url": "{{baseUrl}}/chat/completions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"cheapest\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Explain an API in one sentence.\"\n    }\n  ],\n  \"max_tokens\": 128,\n  \"stream\": false\n}",
+          "options": {
+            "raw": {
+              "headerFamily": "json",
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{DROPROUTER_API_KEY}}"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      }
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://droprouter.com/v1"
+    }
+  ],
+  "info": {
+    "_postman_id": "9deb7bcc-68e5-466e-9ad2-9d4cc3108724",
+    "name": "DropRouter",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Start with the public GET request. To send a metered chat request, set DROPROUTER_API_KEY as a private environment secret. Do not share the secret. See https://droprouter.com/docs?utm_source=postman-collection"
+  }
+}

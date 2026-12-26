@@ -1,0 +1,87 @@
+{
+  "name": "Compare LLM token costs with live DropRouter rates",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "b845ece0-e712-4521-abdf-b28352273861",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "012ff091-5be8-437d-bbda-033fd2fa8a54",
+      "name": "Get public prices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "url": "https://droprouter.com/v1/models",
+        "options": {}
+      }
+    },
+    {
+      "id": "8f24a9c0-5a19-4e1d-9700-53cd930f43bb",
+      "name": "Compare token costs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const input = 1000000;\nconst output = 200000;\nreturn $input.first().json.data\n  .filter(m => m.kind === 'text' && m.status === 'live' && m.pricing?.input_per_million > 0 && m.pricing?.output_per_million > 0)\n  .map(m => ({\n    json: {\n      model: m.id,\n      inputTokens: input,\n      outputTokens: output,\n      uncachedUSD: (input * m.pricing.input_per_million + output * m.pricing.output_per_million) / 1000000,\n      calculator: 'https://droprouter.com/llm-cost-calculator?utm_source=n8n-template#tokens-in=' + input + '&tokens-out=' + output,\n    }\n  }))\n  .sort((a, b) => a.json.uncachedUSD - b.json.uncachedUSD);",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "84074de0-4ca2-4106-96ac-4b27168f4f7d",
+      "name": "How to use",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -250
+      ],
+      "parameters": {
+        "content": "## Compare live text model costs\nRun manually. No key or paid call required. Change input and output token totals in Compare token costs. Prices assume short uncached requests. Actual bills may vary with fallback routes, caching, tools and context.\n\n[Compare estimates in DropRouter](https://droprouter.com/llm-cost-calculator?utm_source=n8n-template)",
+        "width": 660,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Get public prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get public prices": {
+      "main": [
+        [
+          {
+            "node": "Compare token costs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
