@@ -1,0 +1,81 @@
+{
+  "item": [
+    {
+      "name": "List available models, capabilities and current USD rates",
+      "request": {
+        "name": "List available models, capabilities and current USD rates",
+        "description": "The catalog is public. Only price data crosses the network. Run this request and inspect the Visualize tab to compare ten model estimates. In Newman, see the console output.",
+        "url": "{{baseUrl}}/models",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET",
+        "body": {},
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Catalog responded',()=>pm.response.to.have.status(200));",
+              "const rates=pm.response.json().data;",
+              "const tokens=key=> {",
+              "  const field=String(pm.collectionVariables.get(key)).trim();",
+              "  if(!/^\\d+$/.test(field)|| !Number.isSafeInteger(Number(field))) throw Error('Use a nonnegative whole number for '+key);",
+              "  return Number(field);",
+              "};",
+              "const input=tokens('inputTokens'), output=tokens('outputTokens');",
+              "if(!input && !output) throw Error('Enter a positive input or output token count');",
+              "const rows=rates.filter(m=>m.kind==='text'&&m.status==='live'&&m.capabilities?.plain_text)",
+              ".filter(m=>[m.pricing?.input_per_million,m.pricing?.output_per_million].every(v=>Number.isFinite(v)&&v>0))",
+              ".map(m=>({model:m.id,usd:(input*m.pricing.input_per_million + output*m.pricing.output_per_million)/1e6}))",
+              ".sort((a,b)=>a.usd-b.usd||a.model.localeCompare(b.model));",
+              "pm.test('Found eligible live text models',()=>pm.expect(rows.length).above(0));",
+              "const shortlist=rows.slice(0,10).map(r=>({model:r.model,usd:r.usd.toPrecision(6)}));",
+              "console.log('Lowest estimated costs in USD',shortlist);",
+              "pm.visualizer.set(`",
+              "<style>body{font:14px system-ui;color:#142a39;background:white;padding:18px}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid #cde}td+td{text-align:right;font-variant-numeric:tabular-nums}</style>",
+              "<h2>Lowest uncached text estimates</h2>",
+              "<p>{{count}} eligible models · {{input}} input tokens · {{output}} output tokens</p>",
+              "<table><tr><th>Model</th><th style=\"text-align:right\">Estimated USD</th></tr>",
+              "{{#each shortlist}}<tr><td>{{model}}</td><td>{{usd}}</td></tr>{{/each}}</table>",
+              "<p>Tools, caching, long context and fallback rates may change your bill.</p>",
+              "`,{shortlist,count:rows.length,input,output});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      }
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://droprouter.com/v1"
+    },
+    {
+      "key": "inputTokens",
+      "value": "1000000"
+    },
+    {
+      "key": "outputTokens",
+      "value": "200000"
+    }
+  ],
+  "info": {
+    "name": "DropRouter | LLM cost comparison",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Compare model prices for a real workload before choosing a text model. Edit the inputTokens and outputTokens collection variables, run the public GET request and open Visualize to see the lowest uncached estimates. No credentials or paid inference. The calculation runs locally. Tools, long context, caching and fallback rates can change actual charges. Created by the DropRouter team with AI assistance. [Pricing calculator](https://droprouter.com/llm-cost-calculator?utm_source=postman-network)"
+  }
+}

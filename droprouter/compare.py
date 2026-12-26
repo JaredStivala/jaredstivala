@@ -32,7 +32,7 @@ def main():
     if min(args.inputs, args.outputs) < 0:
         parser.error("Use nonnegative token counts.")
     url = "https://droprouter.com/v1/models"
-    with (open(args.file, "rb") if args.file else urlopen(Request(url, headers={"Accept":"application/json"}), timeout=30)) as response:
+    with (open(args.file, "rb") if args.file else urlopen(Request(url, headers={"Accept":"application/json", "User-Agent":"DropRouter-Price-Tools/1.0 (+https://droprouter.com/docs/templates)"}), timeout=30)) as response:
         data = json.load(response)["data"]
     rows = sorted(compare(data, args.inputs, args.outputs, args.model))
     if not rows:
