@@ -4,6 +4,10 @@
 
 These examples use [DropRouter’s price feed](https://droprouter.com/v1/models). All comparisons are free. Only the optional second request in the Postman collection uses a key and spends credit.
 
+## Check the budget in your editor
+
+[Connect Codex or VS Code](price-client.md) to the read-only price tool. Compare models by family, then open the same workload in the browser.
+
 ## Compare models in Google Sheets
 
 1. Open **Extensions → Apps Script**. Paste [Prices.gs](Prices.gs) into a new script and save.
@@ -23,7 +27,7 @@ To reproduce a comparison later, save the JSON response from the price feed. Pas
 ## Use a workflow or API client
 
 - **[n8n](DropRouter.n8n.json)** · Import the workflow JSON from a file. Adjust the two token totals in Compare token costs and execute manually.
-- **[Node-RED](DropRouter.Node-RED.json)** · Import as a new flow, deploy and open Debug. Edit the monthly token counts and budget in the Inject node and click Inject. The ten cheapest matching rates appear in Debug. The calculation was checked offline against the n8n workflow. A full Node-RED runtime test is pending.
+- **[Node-RED](DropRouter.Node-RED.json)** · Import as a new flow, deploy and open Debug. Edit the monthly token counts and budget in the Inject node and click Inject. The ten cheapest matching rates appear in Debug. The flow was tested in Node-RED 5.0.12 with the live price catalog.
 - **[Postman](DropRouter.postman_collection.json)** · Import the collection. Use the first GET request to browse prices. For paid chat, store DROPROUTER_API_KEY in a private environment. Never put it in a shared collection.
 - **[Crawl4AI](Crawl4AI.md)** · Scale token counts from a sample extraction to a full crawl and compare estimated costs. The worked example uses mock counters and makes no model calls.
 - **[Dify](dify_cost.py)** · Add an HTTP Request node for the public catalog, then a Python Code node. Map the response string to body, pass model_id and integer input_tokens and output_tokens, and declare estimated_usd as a Number.

@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "droprouter-prices": {
+      "type": "http",
+      "url": "https://droprouter.com/mcp"
+    }
+  }
+}
